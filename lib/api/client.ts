@@ -30,10 +30,12 @@ class ApiClient {
   }
 
   // Build headers dengan token jika ada
-  private getHeaders(includeAuth: boolean = true): HeadersInit {
-    const headers: HeadersInit = {
-      "Content-Type": "application/json",
-    };
+  private getHeaders(includeAuth: boolean = true, isFormData: boolean = false): HeadersInit {
+    const headers: Record<string, string> = {};
+
+    if (!isFormData) {
+      headers["Content-Type"] = "application/json";
+    }
 
     if (includeAuth) {
       const token = this.getToken();
@@ -42,7 +44,7 @@ class ApiClient {
       }
     }
 
-    return headers;
+    return headers as HeadersInit;
   }
 
   // Handle response
@@ -128,12 +130,14 @@ class ApiClient {
     includeAuth: boolean = true
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
+    const isFormData = data instanceof FormData;
+    
     const response = await fetch(url, {
       method: "POST",
-      headers: this.getHeaders(includeAuth),
-      body: data ? JSON.stringify(data) : undefined,
-      mode: "cors", // Explicitly set CORS mode
-      credentials: "omit", // Don't send credentials for CORS
+      headers: this.getHeaders(includeAuth, isFormData),
+      body: isFormData ? (data as FormData) : data ? JSON.stringify(data) : undefined,
+      mode: "cors",
+      credentials: "omit",
     });
 
     return this.handleResponse<T>(response);

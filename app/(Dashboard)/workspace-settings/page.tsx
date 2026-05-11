@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -8,9 +8,13 @@ import { Switch } from "@/components/ui/switch"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
+import { uploadService, profileService } from "@/lib/api"
+import { toast } from "sonner"
+import { UserAvatar } from "@/components/ui/user-avatar"
 
 export default function WorkspacePage() {
   const [settings, setSettings] = useState({
+    logoUrl: "",
     // Timesheet & Kiosk
     activateTimesheet: false,
     activateKiosk: false,
@@ -74,8 +78,58 @@ export default function WorkspacePage() {
     timeRounding: "Round to nearest, 15 minutes",
   })
 
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const profileFileInputRef = useRef<HTMLInputElement>(null)
+  const [isUploading, setIsUploading] = useState(false)
+  const [isUploadingProfile, setIsUploadingProfile] = useState(false)
+  const [userProfile, setUserProfile] = useState<any>(null)
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const profile = await profileService.getProfile()
+        setUserProfile(profile)
+      } catch (err) {
+        console.error("Failed to fetch profile:", err)
+      }
+    }
+    fetchProfile()
+  }, [])
+
   const updateSetting = (key: string, value: any) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
+  }
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploading(true)
+    try {
+      const response = await uploadService.uploadLogo(file)
+      updateSetting("logoUrl", response.image_url)
+      toast.success("Logo uploaded successfully")
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload logo")
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploadingProfile(true)
+    try {
+      const response = await uploadService.uploadProfilePicture(file)
+      setUserProfile((prev: any) => ({ ...prev, image_url: response.image_url }))
+      toast.success("Profile picture updated successfully")
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload profile picture")
+    } finally {
+      setIsUploadingProfile(false)
+    }
   }
 
   const tabs = [
@@ -113,6 +167,35 @@ export default function WorkspacePage() {
       </div>
 
       <div className="max-w-4xl mx-auto p-6 space-y-8">
+        {/* Personal Profile Section */}
+        <div className="bg-white rounded-lg p-6 shadow-sm">
+          <h2 className="text-lg font-semibold mb-2">My profile picture</h2>
+          <p className="text-gray-600 text-sm mb-4">
+            This photo will be visible to your team members. Formats: png, jpg. Max size: 5 MB.
+          </p>
+          <div className="flex items-center gap-4">
+            <UserAvatar 
+              name={userProfile?.full_name || "User"} 
+              src={userProfile?.image_url ? uploadService.getFileUrl(userProfile.image_url) : undefined}
+              className="w-20 h-20 text-xl"
+            />
+            <input
+              type="file"
+              ref={profileFileInputRef}
+              onChange={handleProfileUpload}
+              accept="image/*"
+              className="hidden"
+            />
+            <Button
+              className="bg-blue-500 hover:bg-blue-600"
+              onClick={() => profileFileInputRef.current?.click()}
+              disabled={isUploadingProfile}
+            >
+              {isUploadingProfile ? "UPLOADING..." : "CHANGE PHOTO"}
+            </Button>
+          </div>
+        </div>
+
         {/* Company Logo Section */}
         <div className="bg-white rounded-lg p-6 shadow-sm">
           <h2 className="text-lg font-semibold mb-2">Company logo</h2>
@@ -120,10 +203,31 @@ export default function WorkspacePage() {
             Company logo will appear in shared reports and branded PDF exports. Formats: png, jpg. Max size: 5 MB.
           </p>
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 bg-green-500 rounded-lg flex items-center justify-center text-white text-xl font-bold">
-              MA
+            <div className="relative w-20 h-20 bg-green-500 rounded-lg flex items-center justify-center text-white text-xl font-bold overflow-hidden">
+              {settings.logoUrl ? (
+                <img
+                  src={uploadService.getFileUrl(settings.logoUrl)}
+                  alt="Company Logo"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                "MA"
+              )}
             </div>
-            <Button className="bg-blue-500 hover:bg-blue-600">UPLOAD IMAGE</Button>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleLogoUpload}
+              accept="image/*"
+              className="hidden"
+            />
+            <Button
+              className="bg-blue-500 hover:bg-blue-600"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+            >
+              {isUploading ? "UPLOADING..." : "UPLOAD IMAGE"}
+            </Button>
           </div>
         </div>
 

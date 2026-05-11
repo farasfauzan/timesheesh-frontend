@@ -9,7 +9,9 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
-  full_name: string; // Backend menggunakan full_name
+  full_name: string;
+  role: UserRole;
+  employee_type?: EmployeeType | null;
 }
 
 export interface AuthResponse {

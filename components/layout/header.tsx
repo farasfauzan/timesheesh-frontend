@@ -10,7 +10,7 @@ import {
 import { Settings, FileText, Users, MoreHorizontal, Clock, Puzzle } from "lucide-react"
 import { UserAvatar } from "../ui/user-avatar"
 import { useRouter } from "next/navigation"
-import { profileService } from "@/lib/api"
+import { profileService, uploadService } from "@/lib/api"
 import type { Profile } from "@/lib/api/types"
 
 export function Header() {
@@ -147,7 +147,11 @@ export function Header() {
           <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="p-0 h-auto hover:bg-transparent">
-                <UserAvatar name={userInitials} className="cursor-pointer" />
+                <UserAvatar 
+                  name={userInitials} 
+                  src={currentUser?.image_url ? uploadService.getFileUrl(currentUser.image_url) : undefined}
+                  className="cursor-pointer" 
+                />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent 
@@ -157,7 +161,10 @@ export function Header() {
             >
               <div className="p-4 border-b border-timesheesh-border">
                 <div className="flex items-center space-x-3">
-                  <UserAvatar name={userInitials} />
+                  <UserAvatar 
+                    name={userInitials} 
+                    src={currentUser?.image_url ? uploadService.getFileUrl(currentUser.image_url) : undefined}
+                  />
                   <div>
                     <p className="text-sm font-medium text-timesheesh-dark">{userName}</p>
                     <p className="text-xs text-timesheesh-gray">{userRole}</p>

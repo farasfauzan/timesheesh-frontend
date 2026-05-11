@@ -3,10 +3,11 @@ import { cn } from "@/lib/utils"
 
 interface UserAvatarProps {
   name: string
+  src?: string
   className?: string
 }
 
-export function UserAvatar({ name, className }: UserAvatarProps) {
+export function UserAvatar({ name, src, className }: UserAvatarProps) {
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -19,11 +20,15 @@ export function UserAvatar({ name, className }: UserAvatarProps) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center w-8 h-8 rounded-full bg-success text-success-foreground text-sm font-medium bg-green-500 text-white",
+        "flex items-center justify-center w-8 h-8 rounded-full overflow-hidden bg-success text-success-foreground text-sm font-medium bg-green-500 text-white",
         className
       )}
     >
-      {getInitials(name)}
+      {src ? (
+        <img src={src} alt={name} className="w-full h-full object-cover" />
+      ) : (
+        getInitials(name)
+      )}
     </div>
   )
 }

@@ -8,5 +8,10 @@ export const profileService = {
   async getProfile(): Promise<Profile> {
     return apiClient.get<Profile>("/api/profile");
   },
+
+  // PUT /api/profile
+  async updateProfile(data: { full_name?: string; email?: string; password?: string }): Promise<any> {
+    return apiClient.put("/api/profile", data);
+  },
 };
 

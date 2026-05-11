@@ -11,6 +11,7 @@ import { motion } from "framer-motion"
 import React, { useState, useEffect } from 'react'
 import { profileService } from '@/lib/api'
 import type { Profile } from '@/lib/api/types'
+import GreetingSection from '@/components/dashboard/greeting-section'
 
 const weekData = [
   { key: "Mon, Aug 11", date: "Mon, Aug 11", seconds: 0, durationText: "00:00:00" },
@@ -85,9 +86,7 @@ const DashBoardPage = () => {
   if (isEmployee) {
     return (
       <div className='mt-18'>
-        <div className="flex flex-col sm:flex-row mt-4 sm:mt-8 md:mt-12 lg:mt-16 gap-4 sm:gap-0">
-          <h2 className="text-gray-400 font-bold text-xl sm:text-2xl">Dashboard</h2>
-        </div>
+        <GreetingSection userName={currentUser?.full_name} />
         
         <div className="min-h-screen w-full bg-slate-100 p-2 sm:p-3 md:p-4 lg:p-6">
           <div className="mx-auto max-w-[1400px]">
@@ -132,8 +131,8 @@ const DashBoardPage = () => {
   // Admin/Other roles - Full dashboard
   return (
 <div className='mt-18'>
+  <GreetingSection userName={currentUser?.full_name} />
   <div className="flex flex-col sm:flex-row mt-4 sm:mt-8 md:mt-12 lg:mt-16 gap-4 sm:gap-0">
-    <h2 className="text-gray-400 font-bold text-xl sm:text-2xl">Dashboard</h2>
     <div className="flex flex-wrap gap-2 sm:ml-auto sm:flex-nowrap">
       <Select>
         <SelectTrigger className="w-full sm:w-[150px] lg:w-[180px]">
